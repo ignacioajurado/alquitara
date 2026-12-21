@@ -27,6 +27,25 @@ document.querySelectorAll('.channel-profile').forEach((profile) => {
   if (profile.complete && profile.naturalWidth === 0) hideMissingProfile();
 });
 
+// Si la portada del PDF no está disponible, probar otra edición y conservar el fondo local.
+document.querySelectorAll('.pdf-cover').forEach((cover) => {
+  const useFallback = () => {
+    if (cover.dataset.alternative) {
+      const alternative = cover.dataset.alternative;
+      delete cover.dataset.alternative;
+      cover.src = alternative;
+    } else {
+      cover.hidden = true;
+    }
+  };
+  const checkCover = () => {
+    if (cover.naturalWidth <= 1 || cover.naturalHeight <= 1) useFallback();
+  };
+  cover.addEventListener('error', useFallback);
+  cover.addEventListener('load', checkCover);
+  if (cover.complete && cover.currentSrc) checkCover();
+});
+
 const player = document.querySelector('.music-player');
 const playerFrame = document.querySelector('.player-frame');
 const playingTitle = document.querySelector('#playing-title');
